@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>EcoRAEE UAC — Prototipo Interactivo | Universidad Andina del Cusco</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <style>
+        :root {
+            --uac-blue-900: #082B57;
+            --uac-blue-800: #0B3B75;
+            --uac-blue-700: #1557A0;
+            --uac-blue-500: #2B7DE9;
+            --uac-blue-100: #E6F0FA;
+            --uac-blue-50: #F4F8FD;
+            --uac-white: #FFFFFF;
+            --uac-border: #D9E4F2;
+            --uac-text: #1E293B;
+            --uac-muted: #526480;
+        }
+
+        body {
+            background-color: var(--uac-blue-50);
+            color: var(--uac-text);
+            font-family: 'Segoe UI', system-ui, -apple-system, Roboto, Arial, sans-serif;
+            margin: 0;
+        }
+
+        .app-wrapper { display: flex; min-height: 100vh; }
+
+        .app-sidebar {
+            width: 270px;
+            background: linear-gradient(180deg, var(--uac-blue-900) 0%, var(--uac-blue-800) 55%, var(--uac-blue-700) 100%);
+            color: var(--uac-white);
+            flex-shrink: 0;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 4px 0 18px rgba(11, 59, 117, 0.12);
+        }
+
+        .sidebar-brand {
+            padding: 1.35rem 1.25rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+        }
+
+        .sidebar-section-label {
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: rgba(255, 255, 255, 0.6);
+            padding: 0.65rem 0.85rem 0.35rem;
+            font-weight: 600;
+        }
+
+        .sidebar-link {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.7rem 0.95rem;
+            margin-bottom: 0.25rem;
+            border-radius: 0.6rem;
+            color: rgba(255, 255, 255, 0.9);
+            text-decoration: none;
+            font-weight: 500;
+            cursor: pointer;
+            border: none;
+            background: transparent;
+            width: 100%;
+            text-align: left;
+            transition: background-color 0.18s ease, color 0.18s ease;
+        }
+
+        .sidebar-link:hover { background-color: rgba(255, 255, 255, 0.14); color: #fff; }
+        .sidebar-link.active {
+            background-color: #fff;
+            color: var(--uac-blue-800);
+            font-weight: 700;
+            box-shadow: 0 4px 12px rgba(8, 43, 87, 0.2);
+        }
+
+        .app-main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+        .app-topbar {
+            background-color: #fff;
+            border-bottom: 1px solid var(--uac-border);
+            padding: 0.85rem 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            position: sticky;
+            top: 0;
+            z-index: 1020;
+        }
+        .app-content { padding: 1.5rem; flex: 1; }
+        .app-footer {
+            background-color: #fff;
+            border-top: 1px solid var(--uac-border);
+            padding: 0.9rem 1.5rem;
+            color: var(--uac-muted);
+            font-size: 0.86rem;
+        }
+
+        .card-uac {
+            background-color: #fff;
+            border: 1px solid var(--uac-border);
+            border-radius: 0.85rem;
+            box-shadow: 0 4px 16px rgba(11, 59, 117, 0.05);
+        }
+
+        .kpi-card {
+            background-color: #fff;
+            border: 1px solid var(--uac-border);
+            border-left: 5px solid var(--uac-blue-700);
+            border-radius: 0.85rem;
+            padding: 1.25rem;
+            box-shadow: 0 4px 14px rgba(11, 59, 117, 0.05);
+            height: 100%;
+        }
+
+        .kpi-icon {
+            width: 46px; height: 46px; border-radius: 0.75rem;
+            background-color: var(--uac-blue-100); color: var(--uac-blue-700);
+            display: inline-flex; align-items: center; justify-content: center;
+        }
+
+        .page-header-uac {
+            background: linear-gradient(135deg, var(--uac-blue-800) 0%, var(--uac-blue-500) 100%);
+            color: #fff;
+            border-radius: 0.9rem;
+            padding: 1.5rem 1.75rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 6px 20px rgba(21, 87, 160, 0.16);
+        }
+
+        .btn-uac { background-color: var(--uac-blue-700); border-color: var(--uac-blue-700); color: #fff; font-weight: 600; }
+        .btn-uac:hover { background-color: var(--uac-blue-800); border-color: var(--uac-blue-800); color: #fff; }
+        .btn-outline-uac { color: var(--uac-blue-700); border-color: var(--uac-blue-700); background: #fff; font-weight: 600; }
+        .btn-outline-uac:hover { background-color: var(--uac-blue-700); color: #fff; }
+
+        .badge-uac {
+            background-color: var(--uac-blue-100);
+            color: var(--uac-blue-800);
+            font-weight: 600;
+            padding: 0.35em 0.7em;
+            border-radius: 999px;
+            font-size: 0.8rem;
+        }
+
+        .table-uac thead th {
+            background-color: var(--uac-blue-50);
+            color: var(--uac-blue-900);
+            border-bottom: 2px solid var(--uac-border);
+            font-weight: 700;
+            font-size: 0.82rem;
+            text-transform: uppercase;
+        }
+
+        @media (max-width: 991.98px) { .app-sidebar { display: none; } }
+        @media print {
+            .app-sidebar, .app-topbar, .app-footer, .no-print { display: none !important; }
+            body { background: #fff !important; }
+        }
+    </style>
+</head>
+<body>
+<div class="app-wrapper">
+    <!-- Barra Lateral -->
+    <aside class="app-sidebar" aria-label="Menú principal">
+        <div class="sidebar-brand">
+            <div class="d-flex align-items-center gap-2">
+                <span class="d-inline-flex align-items-center justify-content-center rounded-3 bg-white p-2" style="width:38px;height:38px;">♻️</span>
+                <div>
+                    <div class="fw-bold fs-5">EcoRAEE UAC</div>
+                    <div class="small text-white-50">Universidad Andina del Cusco</div>
+                </div>
+            </div>
+        </div>
+        <nav class="p-3 flex-grow-1" id="desktopNav">
+            <div class="sidebar-section-label">Panel Principal</div>
+            <button class="sidebar-link active" data-view="dashboard">🏠 Inicio y Dashboard</button>
+            <div class="sidebar-section-label">Módulos de Gestión</div>
+            <button class="sidebar-link" data-view="campanas">📅 Campañas Ambientales</button>
+            <button class="sidebar-link" data-view="participantes">👥 Participantes</button>
+            <button class="sidebar-link" data-view="materiales">📚 Material Educativo</button>
+            <button class="sidebar-link" data-view="recoleccion">♻️ Recolección RAEE</button>
+            <div class="sidebar-section-label">Seguimiento RSU</div>
+            <button class="sidebar-link" data-view="reportes">📊 Reportes e Impacto</button>
+            <div class="sidebar-section-label">Entregables</div>
+            <a class="sidebar-link" href="./MANUAL_DE_USUARIO_EcoRAEE_UAC.pdf" target="_blank">📄 Manual de Usuario (PDF)</a>
+            <a class="sidebar-link" href="./database/ecoraee_uac_mysql.sql" target="_blank">🗄️ Script SQL MySQL</a>
+            <a class="sidebar-link" href="https://github.com/Luchi-Marita/EcoRAEE-UAC" target="_blank">💻 Código en GitHub</a>
+        </nav>
+        <div class="p-3 border-top border-white border-opacity-10 small text-white-50">
+            Prototipo Interactivo • GitHub Pages
+        </div>
+    </aside>
+
+    <!-- Contenido -->
+    <div class="app-main">
+        <header class="app-topbar no-print">
+            <div class="d-flex align-items-center gap-2">
+                <button class="btn btn-outline-uac d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileMenu">☰ Menú</button>
+                <span class="fw-bold" style="color: var(--uac-blue-800);">Sistema de Gestión y Sensibilización RAEE</span>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                <label for="rolSelector" class="small text-muted d-none d-sm-inline mb-0">Rol activo:</label>
+                <select id="rolSelector" class="form-select form-select-sm w-auto fw-semibold" style="border-color: var(--uac-blue-500); color: var(--uac-blue-900);">
+                    <option value="ComisionRSU">Comisión de RSU (Admin)</option>
+                    <option value="Docente">Docente Responsable</option>
+                    <option value="Estudiante">Estudiante Voluntario</option>
+                    <option value="Ciudadano">Ciudadano Beneficiario</option>
+                </select>
+            </div>
+        </header>
+
+        <!-- Offcanvas móvil -->
+        <div class="offcanvas offcanvas-start text-white" style="background-color: var(--uac-blue-900);" tabindex="-1" id="mobileMenu">
+            <div class="offcanvas-header">
+                <h5 class="offcanvas-title fw-bold">EcoRAEE UAC</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"></button>
+            </div>
+            <div class="offcanvas-body" id="mobileNav">
+                <button class="sidebar-link active" data-view="dashboard" data-bs-dismiss="offcanvas">🏠 Inicio y Dashboard</button>
+                <button class="sidebar-link" data-view="campanas" data-bs-dismiss="offcanvas">📅 Campañas Ambientales</button>
+                <button class="sidebar-link" data-view="participantes" data-bs-dismiss="offcanvas">👥 Participantes</button>
+                <button class="sidebar-link" data-view="materiales" data-bs-dismiss="offcanvas">📚 Material Educativo</button>
+                <button class="sidebar-link" data-view="recoleccion" data-bs-dismiss="offcanvas">♻️ Recolección RAEE</button>
+                <button class="sidebar-link" data-view="reportes" data-bs-dismiss="offcanvas">📊 Reportes e Impacto</button>
+            </div>
+        </div>
+
+        <main class="app-content">
+            <div id="toastArea"></div>
+            <div id="viewContainer"></div>
+        </main>
+
+        <footer class="app-footer no-print">
+            <div class="d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2">
+                <span>&copy; 2026 EcoRAEE UAC — Universidad Andina del Cusco | Prototipo Interactivo (datos simulados en navegador)</span>
+                <button class="btn btn-link btn-sm p-0 text-decoration-none" onclick="resetDemoData()">Restaurar datos demo</button>
+            </div>
+        </footer>
+    </div>
+</div>
+
+<!-- Modal Genérico -->
+<div class="modal fade" id="appModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header" style="background-color: var(--uac-blue-800); color: #fff;">
+                <h2 class="modal-title h5 fw-bold" id="appModalTitle">Detalle</h2>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="appModalBody"></div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+const STORAGE_KEY = "ecoraee_uac_demo_v1";
+
+const DEFAULT_DATA = {
+    campanas: [
+        { id: 1, nombre: "Reciclatón RAEE UAC - Campus Larapa", fecha: "2026-12-02", lugar: "Explanada Principal - Campus Larapa", responsable: "Mg. Carlos Mendoza Quispe", descripcion: "Jornada institucional de acopio de equipos de cómputo en desuso, celulares, cables y baterías." },
+        { id: 2, nombre: "Campaña Tecnológica Responsable - Ciencias de la Salud", fecha: "2026-12-24", lugar: "Pabellón Ciencias de la Salud - UAC", responsable: "Dra. Elena Vargas Soto", descripcion: "Sensibilización y recolección de dispositivos electrónicos menores y pilas." },
+        { id: 3, nombre: "EcoPunto Ciudadano San Jerónimo - UAC", fecha: "2027-01-08", lugar: "Plaza de Armas de San Jerónimo", responsable: "Comisión de RSU - UAC", descripcion: "Campaña de proyección social abierta a la comunidad cusqueña." }
+    ],
+    participantes: [
+        { id: 1, nombre: "Lucía Fernández Huamán", tipo: "Estudiante", correo: "lfernandez@uandina.edu.pe", campanaId: 1 },
+        { id: 2, nombre: "Mateo Quispe Ccahuana", tipo: "Estudiante", correo: "mquispe@uandina.edu.pe", campanaId: 1 },
+        { id: 3, nombre: "Mg. Carlos Mendoza Quispe", tipo: "Docente", correo: "cmendoza@uandina.edu.pe", campanaId: 1 },
+        { id: 4, nombre: "Dra. Elena Vargas Soto", tipo: "Docente", correo: "evargas@uandina.edu.pe", campanaId: 2 },
+        { id: 5, nombre: "Juan Pérez Condori", tipo: "Ciudadano", correo: "jperez@gmail.com", campanaId: 3 },
+        { id: 6, nombre: "Rosaura Mamani Ttito", tipo: "Ciudadano", correo: "rmamani@gmail.com", campanaId: 1 }
+    ],
+    materiales: [
+        { id: 1, titulo: "Guía práctica: ¿Qué son los RAEE y cómo entregarlos en la UAC?", tipo: "Infografía", url: "https://www.gob.pe/institucion/minam/campa%C3%B1as/454-raee", fecha: "2026-11-24" },
+        { id: 2, titulo: "Impacto ambiental de los metales pesados en residuos electrónicos", tipo: "PDF", url: "./MANUAL_DE_USUARIO_EcoRAEE_UAC.pdf", fecha: "2026-11-29" },
+        { id: 3, titulo: "Video de sensibilización: EcoRAEE UAC en acción", tipo: "Video", url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ", fecha: "2026-12-06" },
+        { id: 4, titulo: "UAC supera meta de recolección de RAEE en jornada universitaria", tipo: "Noticia", url: "https://www.uandina.edu.pe/", fecha: "2026-12-12" }
+    ],
+    recolecciones: [
+        { id: 1, tipoResiduo: "Equipos de cómputo y periféricos", cantidad: 84.5, lugar: "Campus Larapa - Explanada", fecha: "2026-12-02", campanaId: 1 },
+        { id: 2, tipoResiduo: "Monitores y pantallas", cantidad: 42.0, lugar: "Campus Larapa - Pabellón Ingeniería", fecha: "2026-12-03", campanaId: 1 },
+        { id: 3, tipoResiduo: "Celulares y tablets", cantidad: 14.8, lugar: "Facultad de Ciencias de la Salud", fecha: "2026-12-09", campanaId: 2 },
+        { id: 4, tipoResiduo: "Pilas y baterías", cantidad: 19.2, lugar: "Biblioteca Central UAC", fecha: "2026-12-11", campanaId: 1 },
+        { id: 5, tipoResiduo: "Cables y accesorios", cantidad: 23.5, lugar: "Campus Larapa - Explanada", fecha: "2026-12-13", campanaId: 1 }
+    ]
+};
+
+let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || structuredClone(DEFAULT_DATA);
+let currentView = "dashboard";
+let currentRole = "ComisionRSU";
+
+function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+function resetDemoData() {
+    state = structuredClone(DEFAULT_DATA);
+    saveState();
+    showAlert("Datos de demostración restaurados correctamente.", "primary");
+    render();
+}
+
+function showAlert(msg, type = "primary") {
+    const area = document.getElementById("toastArea");
+    area.innerHTML = `<div class="alert alert-${type} alert-dismissible fade show border-0 shadow-sm" role="alert">
+        <strong>${type === "danger" ? "⚠ Atención:" : "✓ Operación exitosa:"}</strong> ${msg}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>`;
+}
+
+function canManage() { return currentRole === "ComisionRSU" || currentRole === "Docente"; }
+function canRegisterRaee() { return canManage() || currentRole === "Estudiante"; }
+
+document.getElementById("rolSelector").addEventListener("change", (e) => {
+    currentRole = e.target.value;
+    showAlert(`Rol cambiado a ${e.target.options[e.target.selectedIndex].text}.`);
+    render();
+});
+
+document.querySelectorAll("[data-view]").forEach(btn => {
+    btn.addEventListener("click", () => {
+        currentView = btn.dataset.view;
+        document.querySelectorAll("[data-view]").forEach(b => b.classList.toggle("active", b.dataset.view === currentView));
+        render();
+    });
+});
+
+function navigate(view) {
+    currentView = view;
+    document.querySelectorAll("[data-view]").forEach(b => b.classList.toggle("active", b.dataset.view === currentView));
+    render();
+}
+
+function render() {
+    const c = document.getElementById("viewContainer");
+    if (currentView === "dashboard") c.innerHTML = renderDashboard();
+    else if (currentView === "campanas") c.innerHTML = renderCampanas();
+    else if (currentView === "participantes") c.innerHTML = renderParticipantes();
+    else if (currentView === "materiales") c.innerHTML = renderMateriales();
+    else if (currentView === "recoleccion") c.innerHTML = renderRecoleccion();
+    else if (currentView === "reportes") c.innerHTML = renderReportes();
+}
+
+function renderDashboard() {
+    const totalKg = state.recolecciones.reduce((a, b) => a + b.cantidad, 0);
+    const co2 = (totalKg * 1.44).toFixed(1);
+    const est = state.participantes.filter(p => p.tipo === "Estudiante").length;
+    const doc = state.participantes.filter(p => p.tipo === "Docente").length;
+    const ciu = state.participantes.filter(p => p.tipo === "Ciudadano").length;
+
+    const porTipo = {};
+    state.recolecciones.forEach(r => porTipo[r.tipoResiduo] = (porTipo[r.tipoResiduo] || 0) + r.cantidad);
+    const bars = Object.entries(porTipo).sort((a, b) => b[1] - a[1]).map(([k, v]) => {
+        const pct = totalKg > 0 ? ((v / totalKg) * 100).toFixed(1) : 0;
+        return `<div>
+            <div class="d-flex justify-content-between small fw-semibold mb-1"><span>${k}</span><span class="text-primary">${v.toFixed(1)} kg (${pct}%)</span></div>
+            <div class="progress" style="height:10px;background:#E6F0FA;"><div class="progress-bar" style="width:${pct}%;background:#1557A0;"></div></div>
+        </div>`;
+    }).join("");
+
+    const campList = state.campanas.slice(0, 4).map(c => `
+        <div class="list-group-item px-0 d-flex justify-content-between align-items-start">
+            <div><div class="fw-bold" style="color:var(--uac-blue-800);">${c.nombre}</div><div class="small text-muted">📍 ${c.lugar} • 👤 ${c.responsable}</div></div>
+            <span class="badge bg-primary">${c.fecha}</span>
+        </div>`).join("");
+
+    return `
+    <div class="page-header-uac">
+        <div class="row align-items-center g-3">
+            <div class="col-lg-8">
+                <span class="badge bg-white text-primary fw-semibold mb-2 px-3 py-2">Universidad Andina del Cusco • Prototipo Interactivo</span>
+                <h1 class="h2 fw-bold mb-2">Bienvenido a EcoRAEE UAC</h1>
+                <p class="mb-0 text-white text-opacity-90">Plataforma institucional para la gestión, recolección responsable y sensibilización sobre Residuos de Aparatos Eléctricos y Electrónicos.</p>
+            </div>
+            <div class="col-lg-4 text-lg-end">
+                <button class="btn btn-light fw-bold text-primary me-2" onclick="navigate('campanas')">Ver Campañas</button>
+                <button class="btn btn-outline-light fw-semibold" onclick="navigate('reportes')">Reportes RSU</button>
+            </div>
+        </div>
+    </div>
+    <div class="row g-3 mb-4">
+        <div class="col-sm-6 col-xl-3"><div class="kpi-card"><div class="d-flex justify-content-between"><div><div class="text-muted small fw-semibold">Campañas Ambientales</div><div class="display-6 fw-bold mt-1">${state.campanas.length}</div></div><span class="kpi-icon fs-4">📅</span></div></div></div>
+        <div class="col-sm-6 col-xl-3"><div class="kpi-card"><div class="d-flex justify-content-between"><div><div class="text-muted small fw-semibold">Participantes</div><div class="display-6 fw-bold mt-1">${state.participantes.length}</div><div class="small text-muted">${est} Est • ${doc} Doc • ${ciu} Ciud</div></div><span class="kpi-icon fs-4">👥</span></div></div></div>
+        <div class="col-sm-6 col-xl-3"><div class="kpi-card"><div class="d-flex justify-content-between"><div><div class="text-muted small fw-semibold">RAEE Recolectados</div><div class="display-6 fw-bold mt-1">${totalKg.toFixed(1)} <span class="fs-5">kg</span></div><div class="small text-primary">≈ ${co2} kg CO₂ evitados</div></div><span class="kpi-icon fs-4">♻️</span></div></div></div>
+        <div class="col-sm-6 col-xl-3"><div class="kpi-card"><div class="d-flex justify-content-between"><div><div class="text-muted small fw-semibold">Material Educativo</div><div class="display-6 fw-bold mt-1">${state.materiales.length}</div><div class="small text-muted">Recursos publicados</div></div><span class="kpi-icon fs-4">📚</span></div></div></div>
+    </div>
+    <div class="row g-4">
+        <div class="col-lg-6"><div class="card-uac p-4 h-100"><h2 class="h5 fw-bold mb-3">RAEE Recolectado por Categoría</h2><div class="d-flex flex-column gap-3">${bars}</div></div></div>
+        <div class="col-lg-6"><div class="card-uac p-4 h-100"><h2 class="h5 fw-bold mb-3">Campañas Recientes</h2><div class="list-group list-group-flush">${campList}</div></div></div>
+    </div>`;
+}
+
+function renderCampanas() {
+    const q = (document.getElementById("fCamp")?.value || "").toLowerCase();
+    const list = state.campanas.filter(c => !q || c.nombre.toLowerCase().includes(q) || c.lugar.toLowerCase().includes(q) || c.responsable.toLowerCase().includes(q));
+    return `
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div><h1 class="h3 fw-bold mb-1">Campañas Ambientales RAEE</h1><p class="text-muted mb-0">Planificación y consulta de jornadas en la UAC.</p></div>
+        ${canManage() ? `<button class="btn btn-uac" onclick="openCampanaForm()">+ Nueva Campaña</button>` : ""}
+    </div>
+    <div class="card-uac p-3 mb-4"><input id="fCamp" class="form-control" placeholder="Buscar campaña, lugar o responsable..." value="${q}" oninput="render()" /></div>
+    <div class="row g-3">${list.map(c => `
+        <div class="col-md-6 col-xl-4"><div class="card-uac p-4 h-100 d-flex flex-column">
+            <div class="d-flex justify-content-between mb-2"><span class="badge bg-primary">Activa</span><span class="small text-muted">${c.fecha}</span></div>
+            <h2 class="h5 fw-bold">${c.nombre}</h2>
+            <p class="small text-muted flex-grow-1">${c.descripcion}</p>
+            <div class="small p-2 rounded-3 mb-3" style="background:var(--uac-blue-50);"><div><strong>📍</strong> ${c.lugar}</div><div><strong>👤</strong> ${c.responsable}</div></div>
+            ${canManage() ? `<button class="btn btn-sm btn-outline-danger" onclick="deleteCampana(${c.id})">Eliminar</button>` : ""}
+        </div></div>`).join("")}</div>`;
+}
+
+function openCampanaForm() {
+    document.getElementById("appModalTitle").textContent = "Nueva Campaña Ambiental";
+    document.getElementById("appModalBody").innerHTML = `
+    <form onsubmit="addCampana(event)">
+        <div class="mb-3"><label class="form-label">Nombre</label><input id="cNom" class="form-control" required /></div>
+        <div class="row g-2 mb-3"><div class="col-6"><label class="form-label">Fecha</label><input id="cFec" type="date" class="form-control" required /></div>
+        <div class="col-6"><label class="form-label">Lugar</label><input id="cLug" class="form-control" required /></div></div>
+        <div class="mb-3"><label class="form-label">Responsable</label><input id="cRes" class="form-control" required /></div>
+        <div class="mb-3"><label class="form-label">Descripción</label><textarea id="cDes" class="form-control" required></textarea></div>
+        <button class="btn btn-uac w-100">Guardar Campaña</button>
+    </form>`;
+    new bootstrap.Modal(document.getElementById("appModal")).show();
+}
+
+function addCampana(e) {
+    e.preventDefault();
+    state.campanas.unshift({ id: Date.now(), nombre: cNom.value, fecha: cFec.value, lugar: cLug.value, responsable: cRes.value, descripcion: cDes.value });
+    saveState();
+    bootstrap.Modal.getInstance(document.getElementById("appModal")).hide();
+    showAlert("Campaña registrada en el prototipo.");
+    render();
+}
+function deleteCampana(id) { state.campanas = state.campanas.filter(c => c.id !== id); saveState(); showAlert("Campaña eliminada."); render(); }
+
+function renderParticipantes() {
+    const q = (document.getElementById("fPart")?.value || "").toLowerCase();
+    const list = state.participantes.filter(p => !q || p.nombre.toLowerCase().includes(q) || p.correo.toLowerCase().includes(q));
+    return `
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div><h1 class="h3 fw-bold mb-1">Gestión de Participantes</h1><p class="text-muted mb-0">Estudiantes, docentes y ciudadanos asignados a campañas.</p></div>
+        <button class="btn btn-uac" onclick="openPartForm()">+ Registrar Participante</button>
+    </div>
+    <div class="card-uac p-3 mb-4"><input id="fPart" class="form-control" placeholder="Buscar por nombre o correo..." value="${q}" oninput="render()" /></div>
+    <div class="card-uac overflow-hidden"><div class="table-responsive"><table class="table table-hover mb-0 table-uac">
+        <thead><tr><th>Nombre</th><th>Tipo</th><th>Correo</th><th>Campaña</th></tr></thead>
+        <tbody>${list.map(p => {
+            const camp = state.campanas.find(c => c.id == p.campanaId)?.nombre || "Sin campaña";
+            return `<tr><td class="fw-semibold">${p.nombre}</td><td><span class="badge-uac">${p.tipo}</span></td><td>${p.correo}</td><td>${camp}</td></tr>`;
+        }).join("")}</tbody>
+    </table></div></div>`;
+}
+
+function openPartForm() {
+    document.getElementById("appModalTitle").textContent = "Registrar Participante";
+    const opts = state.campanas.map(c => `<option value="${c.id}">${c.nombre}</option>`).join("");
+    document.getElementById("appModalBody").innerHTML = `
+    <form onsubmit="addPart(event)">
+        <div class="mb-3"><label class="form-label">Nombre completo</label><input id="pNom" class="form-control" required /></div>
+        <div class="mb-3"><label class="form-label">Tipo</label><select id="pTip" class="form-select"><option>Estudiante</option><option>Docente</option><option>Ciudadano</option></select></div>
+        <div class="mb-3"><label class="form-label">Correo</label><input id="pCor" type="email" class="form-control" required /></div>
+        <div class="mb-3"><label class="form-label">Campaña</label><select id="pCam" class="form-select">${opts}</select></div>
+        <button class="btn btn-uac w-100">Guardar Participante</button>
+    </form>`;
+    new bootstrap.Modal(document.getElementById("appModal")).show();
+}
+
+function addPart(e) {
+    e.preventDefault();
+    state.participantes.unshift({ id: Date.now(), nombre: pNom.value, tipo: pTip.value, correo: pCor.value, campanaId: Number(pCam.value) });
+    saveState();
+    bootstrap.Modal.getInstance(document.getElementById("appModal")).hide();
+    showAlert("Participante registrado correctamente.");
+    render();
+}
+
+function renderMateriales() {
+    return `
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div><h1 class="h3 fw-bold mb-1">Galería de Material Educativo</h1><p class="text-muted mb-0">Infografías, PDF, videos y noticias ambientales.</p></div>
+        ${canManage() ? `<button class="btn btn-uac" onclick="openMatForm()">+ Publicar Material</button>` : ""}
+    </div>
+    <div class="row g-3">${state.materiales.map(m => `
+        <div class="col-md-6 col-xl-4"><div class="card-uac p-4 h-100 d-flex flex-column">
+            <div class="d-flex justify-content-between mb-2"><span class="badge-uac">${m.tipo}</span><span class="small text-muted">${m.fecha}</span></div>
+            <h2 class="h6 fw-bold flex-grow-1">${m.titulo}</h2>
+            <a href="${m.url}" target="_blank" class="btn btn-sm btn-uac mt-3">👁 Abrir / Vista previa</a>
+        </div></div>`).join("")}</div>`;
+}
+
+function openMatForm() {
+    document.getElementById("appModalTitle").textContent = "Publicar Material Educativo";
+    document.getElementById("appModalBody").innerHTML = `
+    <form onsubmit="addMat(event)">
+        <div class="mb-3"><label class="form-label">Título</label><input id="mTit" class="form-control" required /></div>
+        <div class="mb-3"><label class="form-label">Tipo</label><select id="mTip" class="form-select"><option>Infografía</option><option>PDF</option><option>Video</option><option>Noticia</option></select></div>
+        <div class="mb-3"><label class="form-label">Enlace URL</label><input id="mUrl" type="url" class="form-control" placeholder="https://..." required /></div>
+        <button class="btn btn-uac w-100">Publicar Material</button>
+    </form>`;
+    new bootstrap.Modal(document.getElementById("appModal")).show();
+}
+
+function addMat(e) {
+    e.preventDefault();
+    state.materiales.unshift({ id: Date.now(), titulo: mTit.value, tipo: mTip.value, url: mUrl.value, fecha: new Date().toISOString().slice(0, 10) });
+    saveState();
+    bootstrap.Modal.getInstance(document.getElementById("appModal")).hide();
+    showAlert("Material educativo publicado.");
+    render();
+}
+
+function renderRecoleccion() {
+    const total = state.recolecciones.reduce((a, b) => a + b.cantidad, 0);
+    return `
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div><h1 class="h3 fw-bold mb-1">Registro de Recolección RAEE</h1><p class="text-muted mb-0">Total acopiado: <strong class="text-primary">${total.toFixed(2)} kg</strong></p></div>
+        ${canRegisterRaee() ? `<button class="btn btn-uac" onclick="openRecForm()">+ Registrar Recolección</button>` : ""}
+    </div>
+    <div class="card-uac overflow-hidden"><div class="table-responsive"><table class="table table-hover mb-0 table-uac">
+        <thead><tr><th>Fecha</th><th>Tipo de Residuo</th><th>Cantidad</th><th>Punto de Acopio</th></tr></thead>
+        <tbody>${state.recolecciones.map(r => `<tr><td>${r.fecha}</td><td class="fw-semibold">${r.tipoResiduo}</td><td><span class="badge-uac">${r.cantidad.toFixed(2)} kg</span></td><td>${r.lugar}</td></tr>`).join("")}</tbody>
+    </table></div></div>`;
+}
+
+function openRecForm() {
+    document.getElementById("appModalTitle").textContent = "Registrar Recolección RAEE";
+    document.getElementById("appModalBody").innerHTML = `
+    <form onsubmit="addRec(event)">
+        <div class="mb-3"><label class="form-label">Tipo de Residuo</label><select id="rTip" class="form-select">
+            <option>Equipos de cómputo y periféricos</option><option>Monitores y pantallas</option><option>Celulares y tablets</option>
+            <option>Pilas y baterías</option><option>Cables y accesorios</option><option>Electrodomésticos pequeños</option>
+        </select></div>
+        <div class="row g-2 mb-3"><div class="col-6"><label class="form-label">Cantidad (kg)</label><input id="rCan" type="number" step="0.01" min="0.01" class="form-control" required /></div>
+        <div class="col-6"><label class="form-label">Fecha</label><input id="rFec" type="date" class="form-control" required /></div></div>
+        <div class="mb-3"><label class="form-label">Punto de Recolección</label><select id="rLug" class="form-select">
+            <option>Campus Larapa - Explanada</option><option>Campus Larapa - Pabellón Ingeniería</option><option>Facultad de Ciencias de la Salud</option><option>Biblioteca Central UAC</option>
+        </select></div>
+        <button class="btn btn-uac w-100">Guardar Recolección</button>
+    </form>`;
+    new bootstrap.Modal(document.getElementById("appModal")).show();
+}
+
+function addRec(e) {
+    e.preventDefault();
+    state.recolecciones.unshift({ id: Date.now(), tipoResiduo: rTip.value, cantidad: Number(rCan.value), lugar: rLug.value, fecha: rFec.value, campanaId: 1 });
+    saveState();
+    bootstrap.Modal.getInstance(document.getElementById("appModal")).hide();
+    showAlert("Recolección registrada y sumada al Dashboard.");
+    render();
+}
+
+function renderReportes() {
+    const totalKg = state.recolecciones.reduce((a, b) => a + b.cantidad, 0);
+    return `
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+        <div><h1 class="h3 fw-bold mb-1">Reportes e Impacto RSU</h1><p class="text-muted mb-0">Consolidado institucional de campañas, participantes y RAEE.</p></div>
+        <div class="d-flex gap-2 no-print">
+            <button class="btn btn-outline-uac" onclick="exportCsv()">📥 Exportar Excel (.csv)</button>
+            <button class="btn btn-uac" onclick="window.print()">🖨️ Imprimir / PDF</button>
+        </div>
+    </div>
+    <div class="row g-3 mb-4">
+        <div class="col-md-3"><div class="kpi-card"><div class="small text-muted">Campañas</div><div class="h3 fw-bold">${state.campanas.length}</div></div></div>
+        <div class="col-md-3"><div class="kpi-card"><div class="small text-muted">Participantes</div><div class="h3 fw-bold">${state.participantes.length}</div></div></div>
+        <div class="col-md-3"><div class="kpi-card"><div class="small text-muted">RAEE Acopiado</div><div class="h3 fw-bold text-primary">${totalKg.toFixed(2)} kg</div></div></div>
+        <div class="col-md-3"><div class="kpi-card"><div class="small text-muted">CO₂ Evitado</div><div class="h3 fw-bold text-primary">${(totalKg * 1.44).toFixed(2)} kg</div></div></div>
+    </div>
+    <div class="card-uac p-4"><h2 class="h5 fw-bold mb-3">Detalle de Recolecciones</h2>
+        <div class="table-responsive"><table class="table table-sm table-uac"><thead><tr><th>Fecha</th><th>Tipo</th><th>Lugar</th><th class="text-end">Cantidad (kg)</th></tr></thead>
+        <tbody>${state.recolecciones.map(r => `<tr><td>${r.fecha}</td><td>${r.tipoResiduo}</td><td>${r.lugar}</td><td class="text-end fw-bold">${r.cantidad.toFixed(2)}</td></tr>`).join("")}</tbody></table></div>
+    </div>`;
+}
+
+function exportCsv() {
+    let csv = "\uFEFFFecha;Tipo de Residuo;Punto de Recoleccion;Cantidad (kg)\n";
+    state.recolecciones.forEach(r => csv += `${r.fecha};"${r.tipoResiduo}";"${r.lugar}";${r.cantidad}\n`);
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "Reporte_EcoRAEE_UAC.csv";
+    a.click();
+}
+
+render();
+</script>
+</body>
+</html>

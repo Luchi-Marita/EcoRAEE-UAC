@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: ecoraee-uac
+    runtime: docker
+    plan: free
+    region: oregon
+    envVars:
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      - key: ConnectionStrings__DefaultConnection
+        sync: false

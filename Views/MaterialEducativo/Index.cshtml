@@ -1,0 +1,161 @@
+@model IEnumerable<EcoRAEE_UAC.Models.MaterialEducativo>
+@using EcoRAEE_UAC.Models
+@{
+    ViewData["Title"] = "Material Educativo";
+    bool puedeGestionar = User.IsInRole(RolesSistema.ComisionRSU) || User.IsInRole(RolesSistema.Docente);
+}
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+        <h1 class="h3 fw-bold mb-1" style="color: var(--uac-blue-900);">Galería de Material Educativo</h1>
+        <p class="text-muted mb-0">Infografías, videos, guías PDF y noticias ambientales sobre gestión de RAEE.</p>
+    </div>
+    @if (puedeGestionar)
+    {
+        <a asp-action="Create" class="btn btn-uac px-4">+ Publicar Material</a>
+    }
+</div>
+
+<div class="card-uac p-3 mb-4">
+    <form method="get" class="row g-2 align-items-end">
+        <div class="col-md-5">
+            <label for="buscar" class="form-label small mb-1">Buscar por título</label>
+            <input type="text" id="buscar" name="buscar" value="@ViewBag.Buscar" class="form-control" placeholder="Ej. Guía RAEE, metales pesados..." />
+        </div>
+        <div class="col-md-4">
+            <label for="tipo" class="form-label small mb-1">Tipo de recurso</label>
+            <select id="tipo" name="tipo" class="form-select">
+                <option value="">Todos los formatos</option>
+                <option value="Infografía" selected="@(ViewBag.Tipo == "Infografía")">Infografía</option>
+                <option value="Video" selected="@(ViewBag.Tipo == "Video")">Video</option>
+                <option value="PDF" selected="@(ViewBag.Tipo == "PDF")">PDF</option>
+                <option value="Noticia" selected="@(ViewBag.Tipo == "Noticia")">Noticia</option>
+            </select>
+        </div>
+        <div class="col-md-3 d-flex gap-2">
+            <button type="submit" class="btn btn-uac flex-fill">Filtrar</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Limpiar</a>
+        </div>
+    </form>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="card-uac p-5 text-center text-muted">
+        No hay materiales educativos publicados con esos filtros.
+    </div>
+}
+else
+{
+    <div class="row g-3">
+        @foreach (var item in Model)
+        {
+            var icono = item.Tipo switch
+            {
+                "Infografía" => "🖼️",
+                "Video" => "🎬",
+                "PDF" => "📄",
+                "Noticia" => "📰",
+                _ => "📚"
+            };
+            bool esImagen = item.UrlArchivo.EndsWith(".png", StringComparison.OrdinalIgnoreCase)
+                         || item.UrlArchivo.EndsWith(".jpg", StringComparison.OrdinalIgnoreCase)
+                         || item.UrlArchivo.EndsWith(".jpeg", StringComparison.OrdinalIgnoreCase)
+                         || item.UrlArchivo.EndsWith(".webp", StringComparison.OrdinalIgnoreCase);
+
+            <div class="col-md-6 col-xl-4">
+                <div class="card-uac overflow-hidden h-100 d-flex flex-column">
+                    <div class="d-flex align-items-center justify-content-center" style="height: 165px; background: linear-gradient(135deg, var(--uac-blue-100) 0%, #FFFFFF 100%); border-bottom: 1px solid var(--uac-border);">
+                        @if (esImagen)
+                        {
+                            <img src="@item.UrlArchivo" alt="@item.Titulo" class="w-100 h-100 object-fit-cover" />
+                        }
+                        else
+                        {
+                            <div class="text-center p-3">
+                                <div class="display-4 mb-1" aria-hidden="true">@icono</div>
+                                <span class="badge-uac">@item.Tipo</span>
+                            </div>
+                        }
+                    </div>
+                    <div class="p-4 d-flex flex-column flex-grow-1">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="badge-uac">@item.Tipo</span>
+                            <span class="small text-muted">@item.FechaPublicacion.ToString("dd/MM/yyyy")</span>
+                        </div>
+                        <h2 class="h6 fw-bold mb-3 flex-grow-1" style="color: var(--uac-blue-900);">@item.Titulo</h2>
+
+                        <div class="d-flex gap-2 flex-wrap">
+                            <button type="button"
+                                    class="btn btn-sm btn-uac flex-fill btn-vista-previa"
+                                    data-titulo="@item.Titulo"
+                                    data-tipo="@item.Tipo"
+                                    data-url="@item.UrlArchivo">
+                                👁 Vista previa
+                            </button>
+                            <a href="@item.UrlArchivo" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-uac">Abrir</a>
+                            @if (puedeGestionar)
+                            {
+                                <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">Editar</a>
+                                <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-outline-danger">Eliminar</a>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+<!-- Modal de Vista Previa -->
+<div class="modal fade" id="previewModal" tabindex="-1" aria-labelledby="previewModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header" style="background-color: var(--uac-blue-800); color: white;">
+                <h2 class="modal-title h5 fw-bold" id="previewModalLabel">Vista previa del material</h2>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar vista previa"></button>
+            </div>
+            <div class="modal-body text-center p-4" id="previewBody">
+            </div>
+            <div class="modal-footer">
+                <a id="previewOpenLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-uac">Abrir en pestaña nueva</a>
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cerrar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.querySelectorAll('.btn-vista-previa').forEach(btn => {
+            btn.addEventListener('click', function () {
+                const titulo = this.dataset.titulo;
+                const tipo = this.dataset.tipo;
+                const url = this.dataset.url;
+
+                document.getElementById('previewModalLabel').textContent = `${tipo}: ${titulo}`;
+                document.getElementById('previewOpenLink').href = url;
+                const body = document.getElementById('previewBody');
+                body.innerHTML = '';
+
+                if (/\.(png|jpe?g|webp|gif)$/i.test(url)) {
+                    body.innerHTML = `<img src="${url}" alt="${titulo}" class="img-fluid rounded shadow-sm" style="max-height: 70vh;" />`;
+                } else if (/\.pdf$/i.test(url)) {
+                    body.innerHTML = `<iframe src="${url}" class="w-100 rounded border" style="height: 65vh;" title="${titulo}"></iframe>`;
+                } else if (/\.(mp4|webm)$/i.test(url)) {
+                    body.innerHTML = `<video src="${url}" controls class="w-100 rounded" style="max-height: 65vh;"></video>`;
+                } else {
+                    body.innerHTML = `
+                        <div class="p-4 rounded-3" style="background-color: var(--uac-blue-50);">
+                            <p class="mb-2 fw-semibold">Recurso externo (${tipo})</p>
+                            <p class="text-muted small mb-3">Este contenido está alojado en un enlace externo.</p>
+                            <a href="${url}" target="_blank" rel="noopener noreferrer" class="btn btn-uac">Ir al recurso ahora</a>
+                        </div>`;
+                }
+
+                const modal = new bootstrap.Modal(document.getElementById('previewModal'));
+                modal.show();
+            });
+        });
+    </script>
+}

@@ -1,0 +1,110 @@
+@model EcoRAEE_UAC.Models.ViewModels.ReporteViewModel
+@{
+    ViewData["Title"] = "Reporte Oficial RSU - EcoRAEE UAC";
+}
+
+<div class="no-print d-flex justify-content-between align-items-center mb-3">
+    <a asp-action="Index" class="btn btn-outline-secondary btn-sm">← Volver a Reportes</a>
+    <button type="button" onclick="window.print()" class="btn btn-uac">🖨️ Imprimir / Guardar como PDF</button>
+</div>
+
+<div class="card-uac p-4 p-md-5 bg-white">
+    <div class="border-bottom pb-3 mb-4 d-flex justify-content-between align-items-center">
+        <div>
+            <div class="small fw-bold text-uppercase" style="color: var(--uac-blue-700);">Universidad Andina del Cusco</div>
+            <h1 class="h4 fw-bold mb-1" style="color: var(--uac-blue-900);">Informe Consolidado de Gestión RAEE — Comisión de RSU</h1>
+            <div class="small text-muted">
+                Campaña: <strong>@ViewBag.NombreCampanaFiltro</strong> •
+                Periodo: @(Model.FechaInicio?.ToString("dd/MM/yyyy") ?? "Inicio") al @(Model.FechaFin?.ToString("dd/MM/yyyy") ?? "Actualidad")
+            </div>
+        </div>
+        <div class="text-end small text-muted">
+            <div>Fecha de emisión</div>
+            <div class="fw-bold text-dark">@DateTime.Now.ToString("dd/MM/yyyy HH:mm")</div>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4 text-center">
+        <div class="col-3">
+            <div class="p-3 rounded-3 border">
+                <div class="small text-muted">Campañas</div>
+                <div class="h4 fw-bold mb-0">@Model.TotalCampanas</div>
+            </div>
+        </div>
+        <div class="col-3">
+            <div class="p-3 rounded-3 border">
+                <div class="small text-muted">Participantes</div>
+                <div class="h4 fw-bold mb-0">@Model.TotalParticipantes</div>
+            </div>
+        </div>
+        <div class="col-3">
+            <div class="p-3 rounded-3 border">
+                <div class="small text-muted">RAEE Acopiado</div>
+                <div class="h4 fw-bold mb-0 text-primary">@Model.TotalRaeeKg.ToString("N2") kg</div>
+            </div>
+        </div>
+        <div class="col-3">
+            <div class="p-3 rounded-3 border">
+                <div class="small text-muted">CO₂ Evitado</div>
+                <div class="h4 fw-bold mb-0 text-primary">@Model.Co2EvitadoKg.ToString("N2") kg</div>
+            </div>
+        </div>
+    </div>
+
+    <h2 class="h6 fw-bold text-uppercase mb-2" style="color: var(--uac-blue-900);">Resumen por Campaña</h2>
+    <table class="table table-bordered table-sm mb-4">
+        <thead class="table-light">
+            <tr>
+                <th>Campaña</th>
+                <th>Fecha</th>
+                <th>Responsable</th>
+                <th class="text-center">Est.</th>
+                <th class="text-center">Doc.</th>
+                <th class="text-center">Ciud.</th>
+                <th class="text-end">RAEE (kg)</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.ParticipantesPorCampana)
+            {
+                <tr>
+                    <td>@item.CampanaNombre</td>
+                    <td>@item.Fecha.ToString("dd/MM/yyyy")</td>
+                    <td>@item.Responsable</td>
+                    <td class="text-center">@item.Estudiantes</td>
+                    <td class="text-center">@item.Docentes</td>
+                    <td class="text-center">@item.Ciudadanos</td>
+                    <td class="text-end">@item.RaeeKg.ToString("N2")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <h2 class="h6 fw-bold text-uppercase mb-2" style="color: var(--uac-blue-900);">Resumen por Tipo de Residuo RAEE</h2>
+    <table class="table table-bordered table-sm mb-4">
+        <thead class="table-light">
+            <tr>
+                <th>Tipo de Residuo</th>
+                <th class="text-center">Registros</th>
+                <th class="text-end">Total (kg)</th>
+                <th class="text-end">Participación</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var t in Model.RaeePorTipo)
+            {
+                <tr>
+                    <td>@t.TipoResiduo</td>
+                    <td class="text-center">@t.Registros</td>
+                    <td class="text-end">@t.TotalKg.ToString("N2")</td>
+                    <td class="text-end">@t.Porcentaje.ToString("N1")%</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <div class="mt-5 pt-4 border-top d-flex justify-content-between small text-muted">
+        <span>Generado por EcoRAEE UAC</span>
+        <span>Firma / V°B° Comisión de Responsabilidad Social Universitaria</span>
+    </div>
+</div>

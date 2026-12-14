@@ -1,0 +1,177 @@
+@model EcoRAEE_UAC.Models.ViewModels.DashboardViewModel
+@{
+    ViewData["Title"] = "Panel Principal";
+}
+
+<div class="page-header-uac">
+    <div class="row align-items-center g-3">
+        <div class="col-lg-8">
+            <span class="badge bg-white text-primary fw-semibold mb-2 px-3 py-2">Universidad Andina del Cusco • Responsabilidad Social</span>
+            <h1 class="h2 fw-bold mb-2">Bienvenido a EcoRAEE UAC</h1>
+            <p class="mb-0 text-white text-opacity-90">
+                Plataforma institucional para la gestión, recolección responsable y sensibilización sobre Residuos de Aparatos Eléctricos y Electrónicos (RAEE).
+            </p>
+        </div>
+        <div class="col-lg-4 text-lg-end">
+            <a asp-controller="Campanas" asp-action="Index" class="btn btn-light fw-bold text-primary me-2 mb-2 mb-sm-0">
+                Ver Campañas
+            </a>
+            <a asp-controller="Reportes" asp-action="Index" class="btn btn-outline-light fw-semibold">
+                Reportes RSU
+            </a>
+        </div>
+    </div>
+</div>
+
+@if (ViewBag.DbWarning != null)
+{
+    <div class="alert alert-warning border-0 shadow-sm mb-4" role="alert">
+        <strong>Aviso de conexión:</strong> @ViewBag.DbWarning
+    </div>
+}
+
+<!-- Indicadores Clave (KPIs) -->
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="kpi-card">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="text-muted small fw-semibold">Campañas Ambientales</div>
+                    <div class="display-6 fw-bold mt-1" style="color: var(--uac-blue-900);">@Model.TotalCampanas</div>
+                    <div class="small text-primary mt-1">@Model.CampanasProximas próximas / activas</div>
+                </div>
+                <span class="kpi-icon fs-4" aria-hidden="true">📅</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+        <div class="kpi-card">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="text-muted small fw-semibold">Participantes Registrados</div>
+                    <div class="display-6 fw-bold mt-1" style="color: var(--uac-blue-900);">@Model.TotalParticipantes</div>
+                    <div class="small text-muted mt-1">@Model.TotalEstudiantes Est. • @Model.TotalDocentes Doc. • @Model.TotalCiudadanos Ciud.</div>
+                </div>
+                <span class="kpi-icon fs-4" aria-hidden="true">👥</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+        <div class="kpi-card">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="text-muted small fw-semibold">RAEE Recolectados</div>
+                    <div class="display-6 fw-bold mt-1" style="color: var(--uac-blue-900);">@Model.TotalRaeeKg.ToString("N1") <span class="fs-5">kg</span></div>
+                    <div class="small text-primary mt-1">≈ @Model.Co2EvitadoKg.ToString("N1") kg CO₂ evitados</div>
+                </div>
+                <span class="kpi-icon fs-4" aria-hidden="true">♻️</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+        <div class="kpi-card">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="text-muted small fw-semibold">Material Educativo</div>
+                    <div class="display-6 fw-bold mt-1" style="color: var(--uac-blue-900);">@Model.TotalMateriales</div>
+                    <div class="small text-muted mt-1">Recursos de sensibilización</div>
+                </div>
+                <span class="kpi-icon fs-4" aria-hidden="true">📚</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Distribución de RAEE y Campañas -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-6">
+        <div class="card-uac p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="h5 fw-bold mb-0" style="color: var(--uac-blue-900);">RAEE Recolectado por Categoría</h2>
+                <a asp-controller="RecoleccionRAEEs" asp-action="Index" class="btn btn-sm btn-outline-uac">Ver detalle</a>
+            </div>
+            @if (Model.RaeePorCategoria.Any())
+            {
+                <div class="d-flex flex-column gap-3">
+                    @foreach (var cat in Model.RaeePorCategoria)
+                    {
+                        <div>
+                            <div class="d-flex justify-content-between small fw-semibold mb-1">
+                                <span>@cat.TipoResiduo</span>
+                                <span style="color: var(--uac-blue-700);">@cat.TotalKg.ToString("N1") kg (@cat.Porcentaje%)</span>
+                            </div>
+                            <div class="progress" style="height: 10px; background-color: var(--uac-blue-100);">
+                                <div class="progress-bar" role="progressbar"
+                                     style="width: @cat.Porcentaje.ToString(System.Globalization.CultureInfo.InvariantCulture)%; background-color: var(--uac-blue-700);"
+                                     aria-valuenow="@cat.Porcentaje" aria-valuemin="0" aria-valuemax="100"></div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <p class="text-muted mb-0">Aún no hay recolecciones registradas.</p>
+            }
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card-uac p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="h5 fw-bold mb-0" style="color: var(--uac-blue-900);">Campañas Recientes y Próximas</h2>
+                <a asp-controller="Campanas" asp-action="Index" class="btn btn-sm btn-outline-uac">Todas</a>
+            </div>
+            @if (Model.ProximasCampanas.Any())
+            {
+                <div class="list-group list-group-flush">
+                    @foreach (var c in Model.ProximasCampanas)
+                    {
+                        var esProxima = c.Fecha.Date >= DateTime.Today;
+                        <a asp-controller="Campanas" asp-action="Details" asp-route-id="@c.Id" class="list-group-item list-group-item-action px-0">
+                            <div class="d-flex justify-content-between align-items-start gap-2">
+                                <div>
+                                    <div class="fw-bold" style="color: var(--uac-blue-800);">@c.Nombre</div>
+                                    <div class="small text-muted">📍 @c.Lugar • 👤 @c.Responsable</div>
+                                </div>
+                                <div class="text-end flex-shrink-0">
+                                    <span class="badge @(esProxima ? "bg-primary" : "bg-secondary")">@(esProxima ? "Próxima" : "Finalizada")</span>
+                                    <div class="small text-muted mt-1">@c.Fecha.ToString("dd/MM/yyyy")</div>
+                                </div>
+                            </div>
+                        </a>
+                    }
+                </div>
+            }
+            else
+            {
+                <p class="text-muted mb-0">No hay campañas registradas todavía.</p>
+            }
+        </div>
+    </div>
+</div>
+
+<!-- Accesos rápidos a módulos -->
+<div class="card-uac p-4">
+    <h2 class="h5 fw-bold mb-3" style="color: var(--uac-blue-900);">Accesos Rápidos</h2>
+    <div class="row g-3">
+        <div class="col-md-4 col-lg">
+            <a asp-controller="Campanas" asp-action="Index" class="btn btn-outline-uac w-100 py-3">📅 Campañas</a>
+        </div>
+        <div class="col-md-4 col-lg">
+            <a asp-controller="Participantes" asp-action="Index" class="btn btn-outline-uac w-100 py-3">👥 Participantes</a>
+        </div>
+        <div class="col-md-4 col-lg">
+            <a asp-controller="MaterialEducativo" asp-action="Index" class="btn btn-outline-uac w-100 py-3">📚 Material Educativo</a>
+        </div>
+        <div class="col-md-6 col-lg">
+            <a asp-controller="RecoleccionRAEEs" asp-action="Index" class="btn btn-outline-uac w-100 py-3">♻️ Recolección RAEE</a>
+        </div>
+        <div class="col-md-6 col-lg">
+            <a asp-controller="Reportes" asp-action="Index" class="btn btn-uac w-100 py-3">📊 Reportes RSU</a>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,21 @@
+@model EcoRAEE_UAC.Models.RecoleccionRAEE
+@{
+    ViewData["Title"] = "Eliminar Registro RAEE";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card-uac p-4 p-md-5 border-danger">
+            <h1 class="h4 fw-bold text-danger mb-2">¿Confirmar eliminación de registro?</h1>
+            <div class="p-3 rounded-3 mb-4" style="background-color: var(--uac-blue-50);">
+                <div class="fw-bold" style="color: var(--uac-blue-900);">@Model.TipoResiduo — @Model.Cantidad.ToString("N2") kg</div>
+                <div class="small text-muted">📍 @Model.LugarRecoleccion • 📅 @Model.Fecha.ToString("dd/MM/yyyy")</div>
+            </div>
+            <form asp-action="Delete" method="post" class="d-flex justify-content-end gap-2">
+                <input type="hidden" asp-for="Id" />
+                <a asp-action="Index" class="btn btn-outline-secondary px-4">Cancelar</a>
+                <button type="submit" class="btn btn-danger px-4">Sí, eliminar</button>
+            </form>
+        </div>
+    </div>
+</div>

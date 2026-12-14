@@ -1,0 +1,166 @@
+@using EcoRAEE_UAC.Models
+@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? "Home";
+    var rolActual = User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value ?? "";
+    var rolEtiqueta = User.FindFirst("RolEtiqueta")?.Value ?? "Visitante";
+    var nombreUsuario = User.Identity?.Name ?? "Invitado";
+}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - EcoRAEE UAC</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/EcoRAEE_UAC.styles.css" asp-append-version="true" />
+</head>
+<body>
+    <div class="app-wrapper">
+        <!-- Menú Lateral Institucional (Desktop) -->
+        <aside class="app-sidebar" aria-label="Menú principal de navegación">
+            <div class="sidebar-brand">
+                <a class="sidebar-brand-title" asp-controller="Home" asp-action="Index">
+                    <span class="d-inline-flex align-items-center justify-content-center rounded-3 bg-white text-primary p-2" style="width:38px;height:38px;">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="#0B3B75" viewBox="0 0 16 16" aria-hidden="true">
+                            <path d="M9.302 1.256a1.5 1.5 0 0 0-2.604 0l-1.704 2.98a.5.5 0 0 0 .869.497l1.703-2.981a.5.5 0 0 1 .868 0l2.54 4.444-1.256-.337a.5.5 0 1 0-.26.966l2.415.647a.5.5 0 0 0 .613-.353l.647-2.415a.5.5 0 1 0-.966-.259l-.333 1.242zM2.973 7.773l-1.255.337a.5.5 0 1 1-.26-.966l2.416-.647a.5.5 0 0 1 .612.353l.647 2.415a.5.5 0 0 1-.966.259l-.333-1.242-2.545 4.454a.5.5 0 0 0 .434.748H5a.5.5 0 0 1 0 1H1.723A1.5 1.5 0 0 1 .421 12.24zm10.89 1.463a.5.5 0 1 0-.868.496l1.716 3.004a.5.5 0 0 1-.434.748h-5.57l.647-.646a.5.5 0 1 0-.708-.707l-1.5 1.5a.5.5 0 0 0 0 .707l1.5 1.5a.5.5 0 1 0 .708-.707l-.647-.647h5.57a1.5 1.5 0 0 0 1.302-2.244z"/>
+                        </svg>
+                    </span>
+                    <div>
+                        <div>EcoRAEE UAC</div>
+                        <div class="sidebar-brand-sub">Universidad Andina del Cusco</div>
+                    </div>
+                </a>
+            </div>
+
+            <nav class="sidebar-nav">
+                <div class="sidebar-section-label">Panel Principal</div>
+                <a class="sidebar-link @(currentController == "Home" ? "active" : "")" asp-controller="Home" asp-action="Index">
+                    <span>🏠</span>
+                    <span>Inicio y Dashboard</span>
+                </a>
+
+                <div class="sidebar-section-label">Módulos de Gestión</div>
+                <a class="sidebar-link @(currentController == "Campanas" ? "active" : "")" asp-controller="Campanas" asp-action="Index">
+                    <span>📅</span>
+                    <span>Campañas Ambientales</span>
+                </a>
+                <a class="sidebar-link @(currentController == "Participantes" ? "active" : "")" asp-controller="Participantes" asp-action="Index">
+                    <span>👥</span>
+                    <span>Participantes</span>
+                </a>
+                <a class="sidebar-link @(currentController == "MaterialEducativo" ? "active" : "")" asp-controller="MaterialEducativo" asp-action="Index">
+                    <span>📚</span>
+                    <span>Material Educativo</span>
+                </a>
+                <a class="sidebar-link @(currentController == "RecoleccionRAEEs" ? "active" : "")" asp-controller="RecoleccionRAEEs" asp-action="Index">
+                    <span>♻️</span>
+                    <span>Recolección RAEE</span>
+                </a>
+
+                <div class="sidebar-section-label">Seguimiento RSU</div>
+                <a class="sidebar-link @(currentController == "Reportes" ? "active" : "")" asp-controller="Reportes" asp-action="Index">
+                    <span>📊</span>
+                    <span>Reportes e Impacto</span>
+                </a>
+            </nav>
+
+            <div class="p-3 border-top border-white border-opacity-10 small text-white-50">
+                <div>Comisión de RSU - UAC</div>
+                <div>Gestión Ambiental RAEE</div>
+            </div>
+        </aside>
+
+        <!-- Contenido Principal -->
+        <div class="app-main">
+            <!-- Barra Superior -->
+            <header class="app-topbar">
+                <div class="d-flex align-items-center gap-2">
+                    <button class="btn btn-outline-uac d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileSidebar" aria-controls="mobileSidebar" aria-label="Abrir menú de navegación">
+                        ☰ Menú
+                    </button>
+                    <div>
+                        <span class="fw-bold text-primary d-none d-sm-inline" style="color: var(--uac-blue-800) !important;">
+                            Sistema de Gestión y Sensibilización RAEE
+                        </span>
+                        <span class="fw-bold d-sm-none" style="color: var(--uac-blue-800);">EcoRAEE UAC</span>
+                    </div>
+                </div>
+
+                <div class="d-flex align-items-center gap-2">
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <span class="badge-uac d-none d-md-inline-block">@rolEtiqueta</span>
+                        <span class="fw-semibold small text-dark">@nombreUsuario</span>
+                        <form asp-controller="Cuenta" asp-action="Logout" method="post" class="d-inline">
+                            <button type="submit" class="btn btn-sm btn-outline-secondary">Cerrar sesión</button>
+                        </form>
+                    }
+                    else
+                    {
+                        <a asp-controller="Cuenta" asp-action="Login" class="btn btn-sm btn-uac">Iniciar sesión</a>
+                        <a asp-controller="Cuenta" asp-action="Registro" class="btn btn-sm btn-outline-uac d-none sm-inline-block d-sm-inline-block">Registrarse</a>
+                    }
+                </div>
+            </header>
+
+            <!-- Menú Offcanvas Móvil -->
+            <div class="offcanvas offcanvas-start text-white" style="background-color: var(--uac-blue-900);" tabindex="-1" id="mobileSidebar" aria-labelledby="mobileSidebarLabel">
+                <div class="offcanvas-header border-bottom border-white border-opacity-10">
+                    <h5 class="offcanvas-title fw-bold" id="mobileSidebarLabel">EcoRAEE UAC</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Cerrar menú"></button>
+                </div>
+                <div class="offcanvas-body">
+                    <nav class="nav flex-column gap-1">
+                        <a class="sidebar-link @(currentController == "Home" ? "active" : "")" asp-controller="Home" asp-action="Index">🏠 Inicio y Dashboard</a>
+                        <a class="sidebar-link @(currentController == "Campanas" ? "active" : "")" asp-controller="Campanas" asp-action="Index">📅 Campañas Ambientales</a>
+                        <a class="sidebar-link @(currentController == "Participantes" ? "active" : "")" asp-controller="Participantes" asp-action="Index">👥 Participantes</a>
+                        <a class="sidebar-link @(currentController == "MaterialEducativo" ? "active" : "")" asp-controller="MaterialEducativo" asp-action="Index">📚 Material Educativo</a>
+                        <a class="sidebar-link @(currentController == "RecoleccionRAEEs" ? "active" : "")" asp-controller="RecoleccionRAEEs" asp-action="Index">♻️ Recolección RAEE</a>
+                        <a class="sidebar-link @(currentController == "Reportes" ? "active" : "")" asp-controller="Reportes" asp-action="Index">📊 Reportes e Impacto</a>
+                    </nav>
+                </div>
+            </div>
+
+            <!-- Alertas globales de retroalimentación -->
+            <main class="app-content" role="main">
+                @if (TempData["Success"] != null)
+                {
+                    <div class="alert alert-primary alert-dismissible fade show border-0 shadow-sm" role="alert" style="background-color: #E6F0FA; color: #082B57; border-left: 5px solid #1557A0 !important;">
+                        <strong>✓ Operación exitosa:</strong> @TempData["Success"]
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar alerta"></button>
+                    </div>
+                }
+                @if (TempData["Error"] != null)
+                {
+                    <div class="alert alert-danger alert-dismissible fade show border-0 shadow-sm" role="alert">
+                        <strong>⚠ Atención:</strong> @TempData["Error"]
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar alerta"></button>
+                    </div>
+                }
+                @if (TempData["Info"] != null)
+                {
+                    <div class="alert alert-info alert-dismissible fade show border-0 shadow-sm" role="alert">
+                        @TempData["Info"]
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar alerta"></button>
+                    </div>
+                }
+
+                @RenderBody()
+            </main>
+
+            <footer class="app-footer">
+                <div class="d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2">
+                    <span>&copy; 2026 EcoRAEE UAC — Universidad Andina del Cusco | Responsabilidad Social Universitaria</span>
+                    <a asp-controller="Home" asp-action="Privacy" class="text-decoration-none" style="color: var(--uac-blue-700);">Política de privacidad y uso</a>
+                </div>
+            </footer>
+        </div>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

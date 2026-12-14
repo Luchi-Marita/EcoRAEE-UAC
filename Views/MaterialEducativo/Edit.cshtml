@@ -1,0 +1,67 @@
+@model EcoRAEE_UAC.Models.MaterialEducativo
+@{
+    ViewData["Title"] = "Editar Material Educativo";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card-uac p-4 p-md-5">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h1 class="h3 fw-bold mb-1" style="color: var(--uac-blue-900);">Editar Material Educativo</h1>
+                    <p class="text-muted small mb-0">Modifique los datos del recurso publicado.</p>
+                </div>
+                <a asp-action="Index" class="btn btn-outline-secondary btn-sm">Volver</a>
+            </div>
+
+            <form asp-action="Edit" method="post" enctype="multipart/form-data" novalidate>
+                <input type="hidden" asp-for="Id" />
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small" role="alert"></div>
+
+                <div class="mb-3">
+                    <label asp-for="Titulo" class="form-label"></label>
+                    <input asp-for="Titulo" class="form-control" />
+                    <span asp-validation-for="Titulo" class="text-danger small"></span>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label asp-for="Tipo" class="form-label"></label>
+                        <select asp-for="Tipo" class="form-select">
+                            <option value="Infografía">Infografía</option>
+                            <option value="PDF">PDF</option>
+                            <option value="Video">Video</option>
+                            <option value="Noticia">Noticia</option>
+                        </select>
+                        <span asp-validation-for="Tipo" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="FechaPublicacion" class="form-label"></label>
+                        <input asp-for="FechaPublicacion" type="date" class="form-control" value="@Model.FechaPublicacion.ToString("yyyy-MM-dd")" />
+                        <span asp-validation-for="FechaPublicacion" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="archivoSubido" class="form-label">Reemplazar archivo (opcional)</label>
+                    <input type="file" id="archivoSubido" name="archivoSubido" class="form-control" accept=".pdf,.png,.jpg,.jpeg,.webp,.gif,.mp4,.webm" />
+                </div>
+
+                <div class="mb-4">
+                    <label asp-for="UrlArchivo" class="form-label"></label>
+                    <input asp-for="UrlArchivo" class="form-control" />
+                    <span asp-validation-for="UrlArchivo" class="text-danger small"></span>
+                </div>
+
+                <div class="d-flex justify-content-end gap-2">
+                    <a asp-action="Index" class="btn btn-outline-secondary px-4">Cancelar</a>
+                    <button type="submit" class="btn btn-uac px-4">Guardar Cambios</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

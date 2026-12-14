@@ -1,0 +1,24 @@
+@model EcoRAEE_UAC.Models.Participante
+@{
+    ViewData["Title"] = "Eliminar Participante";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card-uac p-4 p-md-5 border-danger">
+            <h1 class="h4 fw-bold text-danger mb-2">¿Confirmar eliminación de participante?</h1>
+            <p class="text-muted">Se eliminará el registro de:</p>
+
+            <div class="p-3 rounded-3 mb-4" style="background-color: var(--uac-blue-50);">
+                <div class="fw-bold" style="color: var(--uac-blue-900);">@Model.NombreCompleto</div>
+                <div class="small text-muted">Perfil: @Model.Tipo • Correo: @Model.Correo</div>
+            </div>
+
+            <form asp-action="Delete" method="post" class="d-flex justify-content-end gap-2">
+                <input type="hidden" asp-for="Id" />
+                <a asp-action="Index" class="btn btn-outline-secondary px-4">Cancelar</a>
+                <button type="submit" class="btn btn-danger px-4">Sí, eliminar</button>
+            </form>
+        </div>
+    </div>
+</div>

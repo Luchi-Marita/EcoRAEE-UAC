@@ -1,0 +1,46 @@
+@model EcoRAEE_UAC.Models.Campana
+@using EcoRAEE_UAC.Models
+@{
+    ViewData["Title"] = "Detalle de Campaña";
+    bool puedeGestionar = User.IsInRole(RolesSistema.ComisionRSU) || User.IsInRole(RolesSistema.Docente);
+}
+
+<div class="card-uac p-4 p-md-5 mb-4">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-start gap-3 mb-4">
+        <div>
+            <span class="badge-uac mb-2">Campaña Ambiental</span>
+            <h1 class="h3 fw-bold mb-1" style="color: var(--uac-blue-900);">@Model.Nombre</h1>
+            <div class="text-muted small">📅 @Model.Fecha.ToString("dd 'de' MMMM 'de' yyyy") • 📍 @Model.Lugar</div>
+        </div>
+        <div class="d-flex gap-2">
+            @if (puedeGestionar)
+            {
+                <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-uac">Editar</a>
+            }
+            <a asp-action="Index" class="btn btn-outline-secondary">Volver al listado</a>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-md-8">
+            <h2 class="h6 fw-bold text-uppercase text-muted">Descripción</h2>
+            <p class="mb-4">@Model.Descripcion</p>
+            <h2 class="h6 fw-bold text-uppercase text-muted">Responsable</h2>
+            <p class="mb-0 fw-semibold">@Model.Responsable</p>
+        </div>
+        <div class="col-md-4">
+            <div class="p-3 rounded-3" style="background-color: var(--uac-blue-50); border: 1px solid var(--uac-border);">
+                <div class="small text-muted">Participantes inscritos</div>
+                <div class="h3 fw-bold mb-3" style="color: var(--uac-blue-900);">@(Model.Participantes?.Count ?? 0)</div>
+                <div class="small text-muted">RAEE recolectado</div>
+                <div class="h3 fw-bold mb-3" style="color: var(--uac-blue-700);">@((Model.Recolecciones?.Sum(r => r.Cantidad) ?? 0).ToString("N2")) kg</div>
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <a asp-controller="Participantes" asp-action="Create" asp-route-campanaId="@Model.Id" class="btn btn-uac btn-sm w-100">
+                        + Inscribir Participante
+                    </a>
+                }
+            </div>
+        </div>
+    </div>
+</div>

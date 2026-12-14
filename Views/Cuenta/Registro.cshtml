@@ -1,0 +1,65 @@
+@model EcoRAEE_UAC.Models.ViewModels.RegistroViewModel
+@using EcoRAEE_UAC.Models
+@{
+    ViewData["Title"] = "Crear Cuenta";
+}
+
+<div class="row justify-content-center py-4">
+    <div class="col-md-7 col-lg-5">
+        <div class="card-uac p-4 p-md-5">
+            <div class="text-center mb-4">
+                <span class="badge-uac mb-2">Registro de Usuario</span>
+                <h1 class="h3 fw-bold" style="color: var(--uac-blue-900);">Únete a EcoRAEE UAC</h1>
+                <p class="text-muted small mb-0">Participa en campañas ambientales y consulta el impacto universitario.</p>
+            </div>
+
+            <form asp-action="Registro" method="post" novalidate>
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small" role="alert"></div>
+
+                <div class="mb-3">
+                    <label asp-for="NombreCompleto" class="form-label"></label>
+                    <input asp-for="NombreCompleto" class="form-control" placeholder="Ej. Ana María Quispe" />
+                    <span asp-validation-for="NombreCompleto" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Correo" class="form-label"></label>
+                    <input asp-for="Correo" class="form-control" placeholder="nombre@uandina.edu.pe" />
+                    <span asp-validation-for="Correo" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Rol" class="form-label"></label>
+                    <select asp-for="Rol" class="form-select">
+                        <option value="@RolesSistema.Estudiante">Estudiante Voluntario</option>
+                        <option value="@RolesSistema.Docente">Docente Responsable</option>
+                        <option value="@RolesSistema.Ciudadano">Ciudadano Beneficiario</option>
+                    </select>
+                    <span asp-validation-for="Rol" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Password" class="form-label"></label>
+                    <input asp-for="Password" class="form-control" placeholder="Mínimo 6 caracteres" />
+                    <span asp-validation-for="Password" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-4">
+                    <label asp-for="ConfirmPassword" class="form-label"></label>
+                    <input asp-for="ConfirmPassword" class="form-control" placeholder="Repita su contraseña" />
+                    <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
+                </div>
+
+                <button type="submit" class="btn btn-uac w-100 py-2 mb-3">Crear cuenta</button>
+                <div class="text-center small">
+                    ¿Ya tienes cuenta?
+                    <a asp-action="Login" class="fw-semibold text-decoration-none" style="color: var(--uac-blue-700);">Inicia sesión</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

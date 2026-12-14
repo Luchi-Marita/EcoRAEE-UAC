@@ -1,0 +1,88 @@
+@model IEnumerable<EcoRAEE_UAC.Models.Participante>
+@using EcoRAEE_UAC.Models
+@{
+    ViewData["Title"] = "Participantes";
+    bool puedeEditar = User.IsInRole(RolesSistema.ComisionRSU) || User.IsInRole(RolesSistema.Docente);
+}
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+        <h1 class="h3 fw-bold mb-1" style="color: var(--uac-blue-900);">Gestión de Participantes</h1>
+        <p class="text-muted mb-0">Registro de estudiantes, docentes responsables y ciudadanos beneficiarios asignados a campañas.</p>
+    </div>
+    <a asp-action="Create" class="btn btn-uac px-4">+ Registrar Participante</a>
+</div>
+
+<div class="card-uac p-3 mb-4">
+    <form method="get" class="row g-2 align-items-end">
+        <div class="col-md-4">
+            <label for="buscar" class="form-label small mb-1">Buscar por nombre o correo</label>
+            <input type="text" id="buscar" name="buscar" value="@ViewBag.Buscar" class="form-control" placeholder="Ej. Lucía, @("@uandina.edu.pe")..." />
+        </div>
+        <div class="col-md-3">
+            <label for="tipo" class="form-label small mb-1">Tipo de participante</label>
+            <select id="tipo" name="tipo" class="form-select">
+                <option value="">Todos</option>
+                <option value="Estudiante" selected="@(ViewBag.Tipo == "Estudiante")">Estudiante</option>
+                <option value="Docente" selected="@(ViewBag.Tipo == "Docente")">Docente</option>
+                <option value="Ciudadano" selected="@(ViewBag.Tipo == "Ciudadano")">Ciudadano</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label for="campanaId" class="form-label small mb-1">Campaña asignada</label>
+            <select id="campanaId" name="campanaId" class="form-select" asp-items="ViewBag.Campanas">
+                <option value="">Todas las campañas</option>
+            </select>
+        </div>
+        <div class="col-md-2 d-flex gap-2">
+            <button type="submit" class="btn btn-uac flex-fill">Filtrar</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Limpiar</a>
+        </div>
+    </form>
+</div>
+
+<div class="card-uac overflow-hidden">
+    @if (!Model.Any())
+    {
+        <div class="p-5 text-center text-muted">
+            No se encontraron participantes registrados con los criterios ingresados.
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0 table-uac">
+                <thead>
+                    <tr>
+                        <th>Nombre completo</th>
+                        <th>Tipo</th>
+                        <th>Correo electrónico</th>
+                        <th>Campaña asignada</th>
+                        <th class="text-end">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td class="fw-semibold" style="color: var(--uac-blue-900);">@item.NombreCompleto</td>
+                            <td>
+                                <span class="badge-uac">@item.Tipo</span>
+                            </td>
+                            <td>@item.Correo</td>
+                            <td>@(item.Campana?.Nombre ?? "Sin campaña asignada")</td>
+                            <td class="text-end">
+                                <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-uac">Ver</a>
+                                @if (puedeEditar)
+                                {
+                                    <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">Editar</a>
+                                    <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-outline-danger">Eliminar</a>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

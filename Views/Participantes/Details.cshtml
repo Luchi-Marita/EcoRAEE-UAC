@@ -1,0 +1,31 @@
+@model EcoRAEE_UAC.Models.Participante
+@using EcoRAEE_UAC.Models
+@{
+    ViewData["Title"] = "Detalle del Participante";
+    bool puedeEditar = User.IsInRole(RolesSistema.ComisionRSU) || User.IsInRole(RolesSistema.Docente);
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card-uac p-4 p-md-5">
+            <span class="badge-uac mb-2">@Model.Tipo</span>
+            <h1 class="h3 fw-bold mb-3" style="color: var(--uac-blue-900);">@Model.NombreCompleto</h1>
+
+            <dl class="row mb-4">
+                <dt class="col-sm-4 text-muted">Correo</dt>
+                <dd class="col-sm-8">@Model.Correo</dd>
+
+                <dt class="col-sm-4 text-muted">Campaña asignada</dt>
+                <dd class="col-sm-8">@(Model.Campana?.Nombre ?? "Sin campaña asignada")</dd>
+            </dl>
+
+            <div class="d-flex gap-2 justify-content-end">
+                @if (puedeEditar)
+                {
+                    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-uac">Editar</a>
+                }
+                <a asp-action="Index" class="btn btn-outline-secondary">Volver al listado</a>
+            </div>
+        </div>
+    </div>
+</div>

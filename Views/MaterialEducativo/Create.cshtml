@@ -1,0 +1,143 @@
+@model EcoRAEE_UAC.Models.MaterialEducativo
+@{
+    ViewData["Title"] = "Publicar Material Educativo";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card-uac p-4 p-md-5">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h1 class="h3 fw-bold mb-1" style="color: var(--uac-blue-900);">Publicar Material Educativo</h1>
+                    <p class="text-muted small mb-0">Suba un archivo (PDF, imagen, video) o ingrese un enlace institucional.</p>
+                </div>
+                <a asp-action="Index" class="btn btn-outline-secondary btn-sm">Volver</a>
+            </div>
+
+            <div id="uploadErrorBox" class="alert alert-danger d-none" role="alert"></div>
+
+            <form id="formMaterial" asp-action="Create" method="post" enctype="multipart/form-data" novalidate>
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small" role="alert"></div>
+
+                <div class="mb-3">
+                    <label asp-for="Titulo" class="form-label"></label>
+                    <input asp-for="Titulo" class="form-control" placeholder="Ej. Infografía: Puntos de acopio RAEE en la UAC" />
+                    <span asp-validation-for="Titulo" class="text-danger small"></span>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label asp-for="Tipo" class="form-label"></label>
+                        <select asp-for="Tipo" class="form-select">
+                            <option value="Infografía">Infografía</option>
+                            <option value="PDF">PDF</option>
+                            <option value="Video">Video</option>
+                            <option value="Noticia">Noticia</option>
+                        </select>
+                        <span asp-validation-for="Tipo" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="FechaPublicacion" class="form-label"></label>
+                        <input asp-for="FechaPublicacion" type="date" class="form-control" />
+                        <span asp-validation-for="FechaPublicacion" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <div class="p-3 rounded-3 mb-3" style="background-color: var(--uac-blue-50); border: 1px dashed var(--uac-blue-500);">
+                    <label for="archivoSubido" class="form-label">Subir archivo desde su equipo (opcional si ingresa URL)</label>
+                    <input type="file" id="archivoSubido" name="archivoSubido" class="form-control" accept=".pdf,.png,.jpg,.jpeg,.webp,.gif,.mp4,.webm" />
+                    <div class="form-text">Formatos permitidos: PDF, PNG, JPG, WEBP, GIF, MP4, WEBM (máx. 50 MB).</div>
+                </div>
+
+                <div class="mb-4">
+                    <label asp-for="UrlArchivo" class="form-label">O enlace URL externo</label>
+                    <input asp-for="UrlArchivo" class="form-control" placeholder="https://..." />
+                    <span asp-validation-for="UrlArchivo" class="text-danger small"></span>
+                </div>
+
+                <!-- Barra de progreso de carga -->
+                <div id="uploadProgressWrapper" class="mb-4 d-none">
+                    <div class="d-flex justify-content-between small fw-semibold mb-1">
+                        <span>Subiendo archivo al servidor...</span>
+                        <span id="uploadProgressText">0%</span>
+                    </div>
+                    <div class="progress" style="height: 14px;">
+                        <div id="uploadProgressBar" class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar"
+                             style="width: 0%; background-color: var(--uac-blue-700);" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-end gap-2">
+                    <a asp-action="Index" class="btn btn-outline-secondary px-4">Cancelar</a>
+                    <button type="submit" id="btnSubmitMaterial" class="btn btn-uac px-4">Publicar Material</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        document.getElementById('formMaterial').addEventListener('submit', function (e) {
+            const fileInput = document.getElementById('archivoSubido');
+            if (!fileInput.files || fileInput.files.length === 0) {
+                return; // Envío normal si no hay archivo binario
+            }
+
+            e.preventDefault();
+            const form = this;
+            const formData = new FormData(form);
+            const progressWrapper = document.getElementById('uploadProgressWrapper');
+            const progressBar = document.getElementById('uploadProgressBar');
+            const progressText = document.getElementById('uploadProgressText');
+            const errorBox = document.getElementById('uploadErrorBox');
+            const submitBtn = document.getElementById('btnSubmitMaterial');
+
+            errorBox.classList.add('d-none');
+            progressWrapper.classList.remove('d-none');
+            submitBtn.disabled = true;
+
+            const xhr = new XMLHttpRequest();
+            xhr.open('POST', form.action, true);
+            xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
+
+            xhr.upload.onprogress = function (evt) {
+                if (evt.lengthComputable) {
+                    const pct = Math.round((evt.loaded / evt.total) * 100);
+                    progressBar.style.width = pct + '%';
+                    progressBar.setAttribute('aria-valuenow', pct);
+                    progressText.textContent = pct + '%';
+                }
+            };
+
+            xhr.onload = function () {
+                submitBtn.disabled = false;
+                if (xhr.status >= 200 && xhr.status < 300) {
+                    const res = JSON.parse(xhr.responseText);
+                    if (res.ok && res.redirectUrl) {
+                        window.location.href = res.redirectUrl;
+                        return;
+                    }
+                }
+                progressWrapper.classList.add('d-none');
+                try {
+                    const err = JSON.parse(xhr.responseText);
+                    errorBox.textContent = (err.errores || ['No se pudo subir el archivo.']).join(' ');
+                } catch {
+                    errorBox.textContent = 'Ocurrió un error al cargar el archivo. Verifique el formato y tamaño.';
+                }
+                errorBox.classList.remove('d-none');
+            };
+
+            xhr.onerror = function () {
+                submitBtn.disabled = false;
+                progressWrapper.classList.add('d-none');
+                errorBox.textContent = 'Error de red durante la carga del archivo.';
+                errorBox.classList.remove('d-none');
+            };
+
+            xhr.send(formData);
+        });
+    </script>
+}

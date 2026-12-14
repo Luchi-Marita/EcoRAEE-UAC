@@ -1,0 +1,19 @@
+@model EcoRAEE_UAC.Models.MaterialEducativo
+@{
+    ViewData["Title"] = "Detalle del Material";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="card-uac p-4 p-md-5">
+            <span class="badge-uac mb-2">@Model.Tipo</span>
+            <h1 class="h3 fw-bold mb-2" style="color: var(--uac-blue-900);">@Model.Titulo</h1>
+            <p class="text-muted small mb-4">Publicado el @Model.FechaPublicacion.ToString("dd/MM/yyyy")</p>
+
+            <div class="d-flex gap-2">
+                <a href="@Model.UrlArchivo" target="_blank" rel="noopener noreferrer" class="btn btn-uac">Abrir recurso</a>
+                <a asp-action="Index" class="btn btn-outline-secondary">Volver a la galería</a>
+            </div>
+        </div>
+    </div>
+</div>

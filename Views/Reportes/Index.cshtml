@@ -1,0 +1,182 @@
+@model EcoRAEE_UAC.Models.ViewModels.ReporteViewModel
+@{
+    ViewData["Title"] = "Reportes e Impacto RSU";
+}
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+        <h1 class="h3 fw-bold mb-1" style="color: var(--uac-blue-900);">Reportes e Indicadores de Impacto RSU</h1>
+        <p class="text-muted mb-0">Consolidado de participantes, RAEE recolectados e impacto ambiental para la Comisión de RSU.</p>
+    </div>
+    <div class="d-flex gap-2 flex-wrap">
+        <a asp-action="ExportarExcel"
+           asp-route-fechaInicio="@Model.FechaInicio?.ToString("yyyy-MM-dd")"
+           asp-route-fechaFin="@Model.FechaFin?.ToString("yyyy-MM-dd")"
+           asp-route-campanaId="@Model.CampanaId"
+           class="btn btn-outline-uac">
+            📥 Exportar Excel (.csv)
+        </a>
+        <a asp-action="ExportarPdf"
+           asp-route-fechaInicio="@Model.FechaInicio?.ToString("yyyy-MM-dd")"
+           asp-route-fechaFin="@Model.FechaFin?.ToString("yyyy-MM-dd")"
+           asp-route-campanaId="@Model.CampanaId"
+           target="_blank"
+           class="btn btn-uac">
+            🖨️ Exportar / Imprimir PDF
+        </a>
+    </div>
+</div>
+
+<!-- Filtros de Reporte -->
+<div class="card-uac p-3 mb-4">
+    <form method="get" class="row g-2 align-items-end">
+        <div class="col-md-4">
+            <label for="campanaId" class="form-label small mb-1">Campaña ambiental</label>
+            <select id="campanaId" name="campanaId" class="form-select" asp-items="ViewBag.Campanas">
+                <option value="">Todas las campañas</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label for="fechaInicio" class="form-label small mb-1">Fecha desde</label>
+            <input type="date" id="fechaInicio" name="fechaInicio" value="@Model.FechaInicio?.ToString("yyyy-MM-dd")" class="form-control" />
+        </div>
+        <div class="col-md-3">
+            <label for="fechaFin" class="form-label small mb-1">Fecha hasta</label>
+            <input type="date" id="fechaFin" name="fechaFin" value="@Model.FechaFin?.ToString("yyyy-MM-dd")" class="form-control" />
+        </div>
+        <div class="col-md-2 d-flex gap-2">
+            <button type="submit" class="btn btn-uac flex-fill">Aplicar</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Limpiar</a>
+        </div>
+    </form>
+</div>
+
+<!-- Indicadores de Impacto -->
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="kpi-card">
+            <div class="text-muted small fw-semibold">Campañas Evaluadas</div>
+            <div class="h2 fw-bold mt-1 mb-0" style="color: var(--uac-blue-900);">@Model.TotalCampanas</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="kpi-card">
+            <div class="text-muted small fw-semibold">Participantes Totales</div>
+            <div class="h2 fw-bold mt-1 mb-0" style="color: var(--uac-blue-900);">@Model.TotalParticipantes</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="kpi-card">
+            <div class="text-muted small fw-semibold">RAEE Recolectado</div>
+            <div class="h2 fw-bold mt-1 mb-0" style="color: var(--uac-blue-700);">@Model.TotalRaeeKg.ToString("N2") kg</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="kpi-card">
+            <div class="text-muted small fw-semibold">CO₂ Evitado (Estimado)</div>
+            <div class="h2 fw-bold mt-1 mb-0" style="color: var(--uac-blue-700);">@Model.Co2EvitadoKg.ToString("N2") kg</div>
+            <div class="small text-muted">≈ @Model.MetalesRecuperablesKg.ToString("N1") kg metales recuperables</div>
+        </div>
+    </div>
+</div>
+
+<!-- Participantes por Campaña -->
+<div class="card-uac p-4 mb-4">
+    <h2 class="h5 fw-bold mb-3" style="color: var(--uac-blue-900);">1. Participantes y RAEE por Campaña</h2>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0 table-uac">
+            <thead>
+                <tr>
+                    <th>Campaña</th>
+                    <th>Fecha</th>
+                    <th>Responsable</th>
+                    <th class="text-center">Estudiantes</th>
+                    <th class="text-center">Docentes</th>
+                    <th class="text-center">Ciudadanos</th>
+                    <th class="text-center">Total Part.</th>
+                    <th class="text-end">RAEE (kg)</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.ParticipantesPorCampana.Any())
+                {
+                    <tr><td colspan="8" class="text-center text-muted py-4">Sin datos para el filtro seleccionado.</td></tr>
+                }
+                else
+                {
+                    @foreach (var item in Model.ParticipantesPorCampana)
+                    {
+                        <tr>
+                            <td class="fw-semibold" style="color: var(--uac-blue-900);">@item.CampanaNombre</td>
+                            <td>@item.Fecha.ToString("dd/MM/yyyy")</td>
+                            <td>@item.Responsable</td>
+                            <td class="text-center">@item.Estudiantes</td>
+                            <td class="text-center">@item.Docentes</td>
+                            <td class="text-center">@item.Ciudadanos</td>
+                            <td class="text-center fw-bold">@item.Total</td>
+                            <td class="text-end fw-bold text-primary">@item.RaeeKg.ToString("N2") kg</td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card-uac p-4 h-100">
+            <h2 class="h5 fw-bold mb-3" style="color: var(--uac-blue-900);">2. RAEE Recolectado por Tipo</h2>
+            <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0 table-uac">
+                    <thead>
+                        <tr>
+                            <th>Tipo de Residuo</th>
+                            <th class="text-center">Reg.</th>
+                            <th class="text-end">Total (kg)</th>
+                            <th class="text-end">%</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var t in Model.RaeePorTipo)
+                        {
+                            <tr>
+                                <td>@t.TipoResiduo</td>
+                                <td class="text-center">@t.Registros</td>
+                                <td class="text-end fw-semibold">@t.TotalKg.ToString("N2")</td>
+                                <td class="text-end">@t.Porcentaje.ToString("N1")%</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card-uac p-4 h-100">
+            <h2 class="h5 fw-bold mb-3" style="color: var(--uac-blue-900);">3. Recolección por Punto de Acopio UAC</h2>
+            <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0 table-uac">
+                    <thead>
+                        <tr>
+                            <th>Punto de Recolección</th>
+                            <th class="text-center">Registros</th>
+                            <th class="text-end">Total (kg)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var l in Model.RaeePorLugar)
+                        {
+                            <tr>
+                                <td>@l.Lugar</td>
+                                <td class="text-center">@l.Registros</td>
+                                <td class="text-end fw-semibold text-primary">@l.TotalKg.ToString("N2") kg</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

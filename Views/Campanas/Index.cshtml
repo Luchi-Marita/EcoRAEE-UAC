@@ -1,0 +1,85 @@
+@model IEnumerable<EcoRAEE_UAC.Models.Campana>
+@using EcoRAEE_UAC.Models
+@{
+    ViewData["Title"] = "Campañas Ambientales";
+    bool puedeGestionar = User.IsInRole(RolesSistema.ComisionRSU) || User.IsInRole(RolesSistema.Docente);
+}
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+        <h1 class="h3 fw-bold mb-1" style="color: var(--uac-blue-900);">Campañas Ambientales RAEE</h1>
+        <p class="text-muted mb-0">Planificación, seguimiento y consulta de jornadas de sensibilización y acopio en la UAC.</p>
+    </div>
+    @if (puedeGestionar)
+    {
+        <a asp-action="Create" class="btn btn-uac px-4">+ Nueva Campaña</a>
+    }
+</div>
+
+<!-- Filtros de búsqueda -->
+<div class="card-uac p-3 mb-4">
+    <form method="get" class="row g-2 align-items-end">
+        <div class="col-md-5">
+            <label for="buscar" class="form-label small mb-1">Buscar campaña, lugar o responsable</label>
+            <input type="text" id="buscar" name="buscar" value="@ViewBag.Buscar" class="form-control" placeholder="Ej. Larapa, Reciclatón, Mendoza..." />
+        </div>
+        <div class="col-md-4">
+            <label for="estado" class="form-label small mb-1">Estado de la campaña</label>
+            <select id="estado" name="estado" class="form-select">
+                <option value="">Todas las campañas</option>
+                <option value="proximas" selected="@(ViewBag.Estado == "proximas")">Próximas / Vigentes</option>
+                <option value="finalizadas" selected="@(ViewBag.Estado == "finalizadas")">Finalizadas</option>
+            </select>
+        </div>
+        <div class="col-md-3 d-flex gap-2">
+            <button type="submit" class="btn btn-uac flex-fill">Filtrar</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Limpiar</a>
+        </div>
+    </form>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="card-uac p-5 text-center">
+        <p class="h5 text-muted mb-2">No se encontraron campañas con los filtros seleccionados.</p>
+        <a asp-action="Index" class="btn btn-outline-uac btn-sm mt-2">Ver todas las campañas</a>
+    </div>
+}
+else
+{
+    <div class="row g-3">
+        @foreach (var item in Model)
+        {
+            var esProxima = item.Fecha.Date >= DateTime.Today;
+            var totalKg = item.Recolecciones?.Sum(r => r.Cantidad) ?? 0;
+            var totalPart = item.Participantes?.Count ?? 0;
+            <div class="col-md-6 col-xl-4">
+                <div class="card-uac p-4 h-100 d-flex flex-column">
+                    <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                        <span class="badge @(esProxima ? "bg-primary" : "bg-secondary")">@(esProxima ? "Próxima" : "Finalizada")</span>
+                        <span class="small fw-semibold text-muted">@item.Fecha.ToString("dd/MM/yyyy")</span>
+                    </div>
+                    <h2 class="h5 fw-bold mb-2" style="color: var(--uac-blue-900);">@item.Nombre</h2>
+                    <p class="small text-muted mb-3 flex-grow-1">@item.Descripcion</p>
+
+                    <div class="small mb-3 p-2 rounded-3" style="background-color: var(--uac-blue-50);">
+                        <div><strong>📍 Lugar:</strong> @item.Lugar</div>
+                        <div><strong>👤 Responsable:</strong> @item.Responsable</div>
+                        <div class="mt-1 text-primary fw-semibold">
+                            👥 @totalPart participantes • ♻️ @totalKg.ToString("N1") kg RAEE
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-2 flex-wrap">
+                        <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-uac flex-fill">Ver detalle</a>
+                        @if (puedeGestionar)
+                        {
+                            <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">Editar</a>
+                            <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-outline-danger">Eliminar</a>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

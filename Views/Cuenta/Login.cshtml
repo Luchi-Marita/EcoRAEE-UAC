@@ -1,0 +1,81 @@
+@model EcoRAEE_UAC.Models.ViewModels.LoginViewModel
+@using EcoRAEE_UAC.Models
+@{
+    ViewData["Title"] = "Iniciar Sesión";
+}
+
+<div class="row justify-content-center align-items-center py-4">
+    <div class="col-md-6 col-lg-5">
+        <div class="card-uac p-4 p-md-5">
+            <div class="text-center mb-4">
+                <span class="badge-uac mb-2">EcoRAEE UAC</span>
+                <h1 class="h3 fw-bold" style="color: var(--uac-blue-900);">Iniciar Sesión</h1>
+                <p class="text-muted small mb-0">Ingrese con su cuenta institucional o ciudadana para acceder a los módulos.</p>
+            </div>
+
+            <form asp-action="Login" method="post" novalidate>
+                <input type="hidden" asp-for="ReturnUrl" />
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small" role="alert"></div>
+
+                <div class="mb-3">
+                    <label asp-for="Correo" class="form-label"></label>
+                    <input asp-for="Correo" class="form-control" placeholder="usuario@uandina.edu.pe" autocomplete="email" />
+                    <span asp-validation-for="Correo" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Password" class="form-label"></label>
+                    <input asp-for="Password" class="form-control" placeholder="••••••••" autocomplete="current-password" />
+                    <span asp-validation-for="Password" class="text-danger small"></span>
+                </div>
+
+                <div class="form-check mb-4">
+                    <input asp-for="Recordarme" class="form-check-input" />
+                    <label asp-for="Recordarme" class="form-check-label small"></label>
+                </div>
+
+                <button type="submit" class="btn btn-uac w-100 py-2 mb-3">Ingresar al sistema</button>
+            </form>
+
+            <div class="text-center small mb-4">
+                ¿No tienes una cuenta?
+                <a asp-action="Registro" class="fw-semibold text-decoration-none" style="color: var(--uac-blue-700);">Regístrate aquí</a>
+            </div>
+
+            <hr />
+            <div class="mt-3">
+                <div class="small fw-bold text-muted text-uppercase mb-2 text-center">Acceso rápido de demostración por rol</div>
+                <div class="row g-2">
+                    <div class="col-6">
+                        <form asp-action="AccesoRapido" method="post">
+                            <input type="hidden" name="rol" value="@RolesSistema.ComisionRSU" />
+                            <button type="submit" class="btn btn-sm btn-outline-uac w-100">Comisión RSU</button>
+                        </form>
+                    </div>
+                    <div class="col-6">
+                        <form asp-action="AccesoRapido" method="post">
+                            <input type="hidden" name="rol" value="@RolesSistema.Docente" />
+                            <button type="submit" class="btn btn-sm btn-outline-uac w-100">Docente</button>
+                        </form>
+                    </div>
+                    <div class="col-6">
+                        <form asp-action="AccesoRapido" method="post">
+                            <input type="hidden" name="rol" value="@RolesSistema.Estudiante" />
+                            <button type="submit" class="btn btn-sm btn-outline-uac w-100">Estudiante</button>
+                        </form>
+                    </div>
+                    <div class="col-6">
+                        <form asp-action="AccesoRapido" method="post">
+                            <input type="hidden" name="rol" value="@RolesSistema.Ciudadano" />
+                            <button type="submit" class="btn btn-sm btn-outline-uac w-100">Ciudadano</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

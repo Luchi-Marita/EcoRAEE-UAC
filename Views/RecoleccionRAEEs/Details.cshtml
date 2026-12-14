@@ -1,0 +1,26 @@
+@model EcoRAEE_UAC.Models.RecoleccionRAEE
+@{
+    ViewData["Title"] = "Detalle de Recolección";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card-uac p-4 p-md-5">
+            <span class="badge-uac mb-2">Registro RAEE</span>
+            <h1 class="h4 fw-bold mb-3" style="color: var(--uac-blue-900);">@Model.TipoResiduo</h1>
+            <dl class="row mb-4">
+                <dt class="col-sm-5 text-muted">Cantidad</dt>
+                <dd class="col-sm-7 fw-bold text-primary">@Model.Cantidad.ToString("N2") kg</dd>
+                <dt class="col-sm-5 text-muted">Punto de recolección</dt>
+                <dd class="col-sm-7">@Model.LugarRecoleccion</dd>
+                <dt class="col-sm-5 text-muted">Fecha</dt>
+                <dd class="col-sm-7">@Model.Fecha.ToString("dd/MM/yyyy")</dd>
+                <dt class="col-sm-5 text-muted">Campaña</dt>
+                <dd class="col-sm-7">@(Model.Campana?.Nombre ?? "Acopio permanente")</dd>
+            </dl>
+            <div class="d-flex justify-content-end gap-2">
+                <a asp-action="Index" class="btn btn-outline-secondary">Volver</a>
+            </div>
+        </div>
+    </div>
+</div>
